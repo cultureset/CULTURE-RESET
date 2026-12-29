@@ -1,0 +1,30 @@
+{
+ "name": "Culture Reset",
+ "short_name": "Culture Reset",
+ "description": "Diário oficial do clube Culture Reset",
+ "lang": "pt-BR",
+ "id": "./",
+ "start_url": "app.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f7d0dc",
+ "theme_color": "#ffd3e7",
+ "icons": [
+  {
+   "src": "icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icone-mascara.png",
+   "sizes": "1024x1024",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

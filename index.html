@@ -1,0 +1,104 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Culture Reset: entrar</title>
+<link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;box-sizing:border-box;font:16px/1.5 Lora,serif;color:#46332c;background:#f7d0dc}
+main{width:100%;max-width:270px;text-align:center}
+.avatar{width:136px;height:136px;display:block;margin:0 auto 14px}
+h1{font:2.4rem Parisienne,cursive;color:#a8456a;margin:0 0 14px;line-height:1.2}
+input,button{box-sizing:border-box;font:inherit;border:0;border-radius:0}
+input{width:100%;height:36px;padding:0 10px;background:#fff;color:#46332c;margin-bottom:16px}
+.linha{display:flex;margin-bottom:16px}.linha input{margin:0;min-width:0}
+button{height:36px;background:#e085a0;color:#fff;cursor:pointer;font-weight:700;width:100%;margin-bottom:12px}
+.linha button{flex:0 0 38px;width:38px;margin:0;font-size:1.3rem;line-height:1}
+button.l{background:none;color:#a8456a;height:auto;margin:4px 0;padding:4px}
+input:focus-visible,button:focus-visible{outline:2px solid #a8456a;outline-offset:2px}
+#opcoes button.l{font-size:.8rem;margin:0;padding:3px}[hidden]{display:none!important}#msg{font-weight:700;min-height:1.5em;margin:6px 0}
+.avatar{margin-bottom:8px}h1{font-size:1.8rem;margin:0;height:58px;line-height:58px}
+input,.linha button{height:35px}
+#msg{margin:0;min-height:0;font-size:.85rem}#msg:not(:empty){margin-top:-6px}
+#lista{display:flex;justify-content:center;gap:14px;width:340px;max-width:calc(100vw - 24px);position:relative;left:50%;transform:translateX(-50%);margin-top:4px}
+#opcoes button.l{width:auto;white-space:nowrap;font-size:.75rem;font-weight:700}
+</style><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#ffd3e7">
+<meta name="apple-mobile-web-app-title" content="Culture Reset">
+<script src="instalar.js"></script>
+</head><body><main>
+<svg class="avatar" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#e085a0"/><circle cx="50" cy="31" r="16" fill="#fff"/><path d="M18 78v-6c0-11 21-17 32-17s32 6 32 17v6z" fill="#fff"/></svg>
+<h1 id="titulo">Culture Reset</h1>
+<form id="entrar">
+  <input name="usuario" placeholder="Usuário" aria-label="Usuário" maxlength="21" autocomplete="username" autocapitalize="none" required>
+  <input name="codigo" id="codigoNovo" placeholder="Código de ADM" aria-label="Código de ADM" autocomplete="off" autocapitalize="none" hidden>
+  <div class="linha"><input name="senha" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password" required><button aria-label="Continuar">&rarr;</button></div>
+</form>
+<p id="msg" aria-live="polite"></p>
+<div id="opcoes"><div id="lista"><button class="l" data-modo="entrar" hidden>Entrar</button><button class="l" data-modo="criar">Criar conta</button><button class="l" data-modo="adm">Criar conta de ADM</button><button class="l" data-modo="esqueci">Esqueci a senha</button></div></div>
+<button type="button" class="l" id="instalar" style="width:auto;font-size:.75rem">Instalar app</button>
+<div id="conta" hidden><p id="oi"></p>
+<form id="dados"><input name="nome" placeholder="Nome" aria-label="Nome" maxlength="40" required><input name="usuario" placeholder="Usuário" aria-label="Usuário" maxlength="21" autocapitalize="none" required><input name="email" type="email" placeholder="E-mail (opcional)" aria-label="E-mail"><input name="telefone" type="tel" placeholder="Telefone (opcional)" aria-label="Telefone" maxlength="20"><button>Salvar</button></form>
+<form id="senhaNova"><input name="senha" type="password" minlength="8" placeholder="Nova senha" aria-label="Nova senha" autocomplete="new-password" required><button>Alterar senha</button></form>
+<form id="adm"><input name="codigo" placeholder="Tenho um código de ADM" aria-label="Código de ADM" autocapitalize="none" required><button>Ativar ADM</button></form>
+<p><a href="app.html" style="color:#a8456a;font-weight:700">Ir para o app</a></p><button class="l" id="sair">Sair</button></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+const URL_PROJETO='https://dukqymnoyyunieckhtns.supabase.co', CHAVE='sb_publishable_dwvPgS6WIkACpae1Sw5XJQ_pB0hfdF_';
+const $=s=>document.querySelector(s),msg=t=>$('#msg').textContent=t||'';
+const DOMINIO='@usuarios.culturereset.app'; // endereço interno, ninguém vê nem recebe e-mail
+let sb,eu,modo='entrar',ocupado=false;
+try{sb=supabase.createClient(URL_PROJETO,CHAVE)}catch(e){msg('Falta configurar a ligação com o banco de dados.')}
+function escolher(m){
+    if(m==='esqueci')return msg('Peça à dona do clube uma senha provisória e troque depois de entrar.');
+  modo=m;msg();document.querySelectorAll('[data-modo]').forEach(b=>b.hidden=b.dataset.modo===m);const novo=m!=='entrar';
+  $('#titulo').textContent=m==='entrar'?'Culture Reset':m==='criar'?'Criar conta':'Conta de ADM';
+  $('#codigoNovo').hidden=m!=='adm';$('#codigoNovo').required=m==='adm';
+  const s=$('#entrar').elements.senha;s.autocomplete=novo?'new-password':'current-password';
+  if(novo){s.minLength=8;s.placeholder='Senha (mínimo 8)'}else{s.removeAttribute('minlength');s.placeholder='Senha'}
+}
+async function mostrar(sessao,ficar){
+  eu=sessao?.user;const dentro=!!eu;
+  if(dentro&&!ficar&&!location.search.includes('conta'))return location.replace('app.html');
+  $('#entrar').hidden=$('#opcoes').hidden=dentro;$('#conta').hidden=!dentro;
+  if(!dentro)return escolher('entrar');
+  const {data,error}=await sb.from('perfis').select().eq('id',eu.id).single();
+  if(error)return msg('Não foi possível abrir o seu perfil.');
+  const {data:c}=await sb.from('contatos').select().eq('id',eu.id).maybeSingle();
+  $('#titulo').textContent='Olá!';$('#oi').textContent=`${data.nome} (@${data.usuario})`+(data.papel==='membro'?'':data.papel==='adm'?', ADM':', dona');
+  const f=$('#dados').elements;f.nome.value=data.nome;f.usuario.value=data.usuario;f.email.value=c?.email||'';f.telefone.value=c?.telefone||'';
+  $('#adm').hidden=data.papel!=='membro';
+}
+sb?.auth.onAuthStateChange((ev,s)=>{if(!ocupado)setTimeout(()=>mostrar(s))});
+document.addEventListener('click',e=>{const m=e.target.dataset.modo;if(m)escolher(m)});
+if(window.estaInstalado?.())$('#instalar').hidden=true;
+$('#instalar').onclick=()=>window.instalarApp(msg);
+$('#sair').onclick=async()=>{await sb.auth.signOut();msg()};
+const arroba=u=>{u=u.trim().toLowerCase().replace(/^@/,'');if(!/^[a-z0-9._]{3,20}$/.test(u))throw Error('O usuário deve ter de 3 a 20 letras sem acento, números, ponto ou _.');return u};
+document.addEventListener('submit',async e=>{e.preventDefault();if(!sb)return;const f=e.target,o=Object.fromEntries(new FormData(f)),b=f.querySelector('button');b.disabled=true;msg('Um instante…');
+  try{let r;
+    if(f.id==='entrar'){
+      const u=arroba(o.usuario);ocupado=true;let aviso='';
+      if(modo==='entrar'){
+        const login=(await sb.rpc('login_de',{u})).data;
+        r=login?await sb.auth.signInWithPassword({email:login,password:o.senha}):{error:true};
+        if(r.error)throw Error('Usuário ou senha incorretos.');
+      }else{
+        const livre=await sb.rpc('usuario_livre',{u});if(livre.error)throw Error('Não foi possível falar com o banco de dados.');
+        if(!livre.data)throw Error('Esse usuário já existe.');
+        r=await sb.auth.signUp({email:crypto.randomUUID()+DOMINIO,password:o.senha,options:{data:{nome:u,usuario:u}}});
+        if(r.error)throw r.error;
+        if(!r.data.session)throw Error('Desligue "Confirm email" no Supabase.');
+        aviso='Conta criada!';
+        if(modo==='adm'&&!(await sb.rpc('virar_adm',{c:o.codigo.trim()})).data)aviso='Conta criada como membro: o código não é válido.';
+      }
+      f.reset();ocupado=false;await mostrar(r.data.session,aviso.includes('código'));msg(aviso);
+    }
+    if(f.id==='dados'){
+      r=await sb.from('perfis').update({nome:o.nome,usuario:arroba(o.usuario)}).eq('id',eu.id);
+      if(r.error)throw Error(r.error.code==='23505'?'Esse usuário já existe.':r.error.message);
+      r=await sb.from('contatos').upsert({id:eu.id,email:o.email,telefone:o.telefone});if(r.error)throw r.error;msg('Salvo.')}
+    if(f.id==='senhaNova'){r=await sb.auth.updateUser({password:o.senha});if(r.error)throw r.error;f.reset();msg('Senha alterada.')}
+    if(f.id==='adm'){if(!(await sb.rpc('virar_adm',{c:o.codigo.trim()})).data)throw Error('Código inválido.');f.reset();await mostrar((await sb.auth.getSession()).data.session);msg('Agora você é ADM.')}
+  }catch(x){msg(x.message)}ocupado=false;b.disabled=false});
+</script></body></html>
